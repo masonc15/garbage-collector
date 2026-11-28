@@ -4,15 +4,19 @@ import { Macro } from "../../combat";
 import { GarboStrategy } from "../../combatStrategy";
 import { sober } from "../../lib";
 import { meatTargetOutfit } from "../../outfit/target";
-import type { GarboTask } from "../engine";
+import type { FarmingTask } from "../engine";
 
 const isSteve = () =>
   get("nextSpookyravenStephenRoom") === $location`The Haunted Laboratory`;
 
 // The final encounter is an optional boss, not an ordinary farming fight.
 // Keep it opt-in: a meat outfit and basic combat are not safe for every account.
-export const lightsOutTask: GarboTask = {
+export const lightsOutTask: FarmingTask = {
   name: "Lights Out",
+  adventure: () => ({
+    target: $monster`Stephen Spookyraven`,
+    location: get("nextSpookyravenStephenRoom") ?? $location.none,
+  }),
   ready: () =>
     (!isSteve() || get("garbo_fightStephen", false)) &&
     canAdventure(get("nextSpookyravenStephenRoom") ?? $location`none`) &&

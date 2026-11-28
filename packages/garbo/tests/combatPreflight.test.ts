@@ -62,7 +62,7 @@ vi.mock("../src/session", () => ({}));
 vi.mock("../src/turns", () => ({}));
 vi.mock("../src/garboValue", () => ({}));
 vi.mock("../src/farmingStrategy", () => ({
-  FarmingStrategy: { available: true },
+  FarmingStrategy: { isAvailable: () => true },
 }));
 vi.mock("../src/log", () => ({}));
 vi.mock("../src/tasks/cockroach/prep", () => ({}));

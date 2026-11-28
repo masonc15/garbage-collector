@@ -26,6 +26,7 @@ vi.mock("kolmafia", () => ({
 vi.mock("libram", () => ({
   $items: ([s]: string[]) => s.split(", "),
   $item: ([s]: string[]) => s,
+  $location: ([s]: string[]) => s,
   $familiar: ([s]: string[]) => s,
   getSaleValue: () => 0,
   get: (key: string) =>
