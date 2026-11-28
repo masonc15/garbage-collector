@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1-nightcap.38 - 2026-11-28
+
+- Merge upstream through af288edc. Keep cleaver reward recovery, the Stephen fight opt-in, and the shared free-fight readiness check with upstream’s adventure context.
+
 ## 1.0.1-nightcap.37 - 2026-11-22
 
 - Exclude failed diet purchases from every planning pass, including generated potion tiers. The daily diet tries each unavailable target once and continues farming with unused organ capacity when the remaining purchases cannot be made.
