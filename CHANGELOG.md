@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.39 - 2026-11-30
+
+- Bring in 1 upstream commit through loathers/garbage-collector@8d9c47cd.
+- No Nightcap change.
+
 ## 1.0.1-nightcap.38 - 2026-11-28
 
 - Merge upstream through af288edc. Keep cleaver reward recovery, the Stephen fight opt-in, and the shared free-fight readiness check with upstream’s adventure context.
