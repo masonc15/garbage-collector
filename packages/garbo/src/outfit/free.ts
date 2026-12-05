@@ -73,6 +73,8 @@ export type FreeFightOutfitMenuOptions = {
   familiarOptions?: Omit<FamiliarMenuOptions, "outcomes">;
   // Remaining fights in a stint that requires a familiar from the spec or wanderer plan.
   combatCount?: number;
+  // The fight grants an Everything Looks effect, so wear gear that shortens it if a slot is free.
+  everythingLooks?: boolean;
 };
 export function freeFightOutfit(
   spec: OutfitSpec = {},
@@ -104,6 +106,8 @@ export function freeFightOutfit(
     }
     if (wanderTarget.useFeesh) outfit.equip($item`Monodent of the Sea`);
   }
+
+  if (options.everythingLooks) outfit.equip($item`black sunglasses`);
 
   if (location.environment === "underwater") outfit.modifier.push("+sea");
   if (

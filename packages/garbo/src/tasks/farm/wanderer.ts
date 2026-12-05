@@ -414,6 +414,7 @@ const BarfTurnTasks: FarmingTask[] = [
       duplicate: true,
       sobriety: "sober",
     },
+    { everythingLooks: true },
   ),
   wanderTask(
     "yellow ray",
@@ -432,6 +433,7 @@ const BarfTurnTasks: FarmingTask[] = [
       sobriety: "sober",
       duplicate: true,
     },
+    { everythingLooks: true },
   ),
   wanderTask(
     "freefight (no items)",
@@ -472,6 +474,7 @@ const BarfTurnTasks: FarmingTask[] = [
       sobriety: "sober",
       duplicate: true,
     },
+    { everythingLooks: true },
   ),
   wanderTask(
     "conditional freefight",
@@ -504,7 +507,10 @@ const BarfTurnTasks: FarmingTask[] = [
     () => {
       const bullseyeChance = EverfullDarts.bullseyeChance();
       // A missed dart falls through to a freerun.
-      return { outcomes: { win: bullseyeChance, run: 1 - bullseyeChance } };
+      return {
+        outcomes: { win: bullseyeChance, run: 1 - bullseyeChance },
+        everythingLooks: true,
+      };
     },
   ),
   wanderTask(
@@ -574,6 +580,7 @@ const BarfTurnTasks: FarmingTask[] = [
       familiarOptions: {
         mode: "run",
       },
+      everythingLooks: true,
     },
   ),
   {
