@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1-nightcap.46 - 2026-12-08
+
+- Restore HP after dressing for a copy target when Purple Candle can chain another fight. Stop before combat if recovery falls short.
+
 ## 1.0.1-nightcap.45 - 2026-12-06
 
 - Bring in 1 upstream commit through loathers/garbage-collector@92ccc96b.

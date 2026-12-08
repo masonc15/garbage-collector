@@ -77,6 +77,7 @@ import {
   totalGregCharges,
 } from "../resources/extrovermectin";
 import { nextWeekFights } from "../resources/sealclub";
+import { preparePurpleCandleFight } from "../restore";
 import { acquire } from "../acquire";
 import { globalOptions } from "../config";
 
@@ -150,6 +151,7 @@ export class CopyTargetFight implements CopyTargetFightConfigOptions {
     print(
       `Now running ${globalOptions.target} fight: ${this.name}. Stay tuned for details.`,
     );
+    preparePurpleCandleFight();
     this.execute(options);
   }
 }

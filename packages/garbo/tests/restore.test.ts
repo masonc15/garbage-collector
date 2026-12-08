@@ -7,6 +7,8 @@ const state = vi.hoisted(() => ({
   underwater: false,
   familiar: "Leprechaun",
   drunkenness: 0,
+  candle: false,
+  purple: false,
   hp: 1,
 }));
 
@@ -39,7 +41,12 @@ vi.mock("libram", () => ({
   $skill: (s: TemplateStringsArray) => s[0],
   get: (key: string, fallback?: unknown) =>
     key === "_lastCombatLost" ? state.lost : fallback,
-  have: () => state.beaten,
+  have: (name: string) =>
+    name === "Blow the Purple Candle!"
+      ? state.candle
+      : name === "Everything Looks Purple"
+        ? state.purple
+        : state.beaten,
   set: (_key: string, value: string) => {
     state.lost = value === "true";
   },
@@ -63,7 +70,7 @@ vi.mock("../src/lib", async (original) => ({
 import { eat, restoreHp, restoreMp, useSkill } from "kolmafia";
 import { uneffect } from "libram";
 import { burnLibrams } from "../src/lib";
-import { safeRestore } from "../src/restore";
+import { preparePurpleCandleFight, safeRestore } from "../src/restore";
 
 beforeEach(() => {
   Object.assign(state, {
@@ -73,6 +80,8 @@ beforeEach(() => {
     underwater: false,
     familiar: "Leprechaun",
     drunkenness: 0,
+    candle: false,
+    purple: false,
     hp: 1,
   });
   vi.clearAllMocks();
@@ -149,4 +158,24 @@ test("underwater recovery accounts for losing Stooper's extra capacity", () => {
   state.familiar = "Leprechaun";
   safeRestore();
   expect(restoreHp).toHaveBeenCalledWith(900);
+});
+
+test("a copy fight tops up HP above the ordinary land threshold before chaining", () => {
+  Object.assign(state, { hp: 550, candle: true });
+  vi.mocked(restoreHp).mockImplementationOnce((target) => {
+    state.hp = target;
+    return true;
+  });
+  preparePurpleCandleFight();
+  expect(state.hp).toBe(900);
+  preparePurpleCandleFight();
+  expect(restoreHp).toHaveBeenCalledTimes(1);
+});
+
+test("partial recovery stops the chain, but a spent candle needs no top-up", () => {
+  Object.assign(state, { hp: 550, candle: true });
+  expect(preparePurpleCandleFight).toThrow(/550\/900 HP/);
+  state.purple = true;
+  preparePurpleCandleFight();
+  expect(restoreHp).toHaveBeenCalledTimes(1);
 });

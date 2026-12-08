@@ -24,6 +24,27 @@ export function safeRestoreMpTarget(): number {
   return Math.min(myMaxmp(), 200);
 }
 
+/** Purple Candle starts a second combat before postCombatActions can heal. */
+export function preparePurpleCandleFight(): void {
+  if (
+    !have($skill`Blow the Purple Candle!`) ||
+    have($effect`Everything Looks Purple`)
+  )
+    return;
+  checkCombatSafety();
+  const target = Math.min(
+    Math.ceil(myMaxhp() * 0.9),
+    get("garbo_restoreHpTarget", 2000),
+  );
+  if (myHp() >= target) return;
+  restoreHp(target);
+  if (myHp() < target) {
+    throw new Error(
+      `Cannot prepare for a Purple Candle chain: ${myHp()}/${target} HP.`,
+    );
+  }
+}
+
 export function safeRestore(removeBeatenUp = false): void {
   checkCombatSafety(removeBeatenUp);
   if (removeBeatenUp && have($effect`Beaten Up`)) uneffect($effect`Beaten Up`);
