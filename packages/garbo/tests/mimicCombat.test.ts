@@ -43,6 +43,7 @@ function replay(hp = 900, round = 0, monster = 1942, eggsLeft = 11) {
   const lines = Macro.tryEgg().attack().toString().split(";").filter(Boolean);
   let eggs = 0;
   let attacked = false;
+  const timesCounts = new Map<string, number>();
   const damage = [103, 99, 105, 103, 99, 102, 105, 98, 95];
   const condition = (text: string): boolean =>
     text.split(" && ").every((part) => {
@@ -51,6 +52,11 @@ function replay(hp = 900, round = 0, monster = 1942, eggsLeft = 11) {
       if (part.startsWith("hasskill ")) return eggs < eggsLeft;
       if (part.startsWith("hppercentbelow "))
         return (hp / 900) * 100 < Number(part.split(" ")[1]);
+      if (part.startsWith("times ")) {
+        const seen = timesCounts.get(part) ?? 0;
+        timesCounts.set(part, seen + 1);
+        return seen >= Number(part.split(" ")[1]);
+      }
       if (part.startsWith("pastround "))
         return round > Number(part.split(" ")[1]);
       throw new Error(`unsupported predicate ${part}`);
@@ -106,6 +112,11 @@ test("low health goes straight to fighting", () => {
 });
 test("a later macro invocation cannot start egg stasis again", () => {
   expect(replay(900, 8)).toEqual({ hp: 900, eggs: 0, attacked: true });
+});
+test("eggs still lay after opening delevel rounds when HP stays high", () => {
+  const result = replay(900, 2);
+  expect(result.eggs).toBe(3);
+  expect(result.attacked).toBe(true);
 });
 test("an exhausted egg skill falls through", () => {
   expect(replay(900, 0, 1942, 0).eggs).toBe(0);

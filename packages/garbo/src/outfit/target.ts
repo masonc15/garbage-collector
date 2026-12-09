@@ -74,7 +74,7 @@ export function meatTargetOutfit(
         "-tie",
       );
     } else if (globalOptions.target.attributes.includes("FREE")) {
-      outfit.modifier.push("-tie");
+      outfit.modifier.push("tie");
     }
     if (nextWeekReady()) {
       outfit.equip($item`legendary seal-clubbing club`);

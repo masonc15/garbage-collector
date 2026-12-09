@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   drunkenness: 0,
   candle: false,
   purple: false,
+  strongScaler: false,
   hp: 1,
 }));
 
@@ -55,7 +56,9 @@ vi.mock("libram", () => ({
   }),
 }));
 vi.mock("../src/acquire", () => ({}));
-vi.mock("../src/config", () => ({}));
+vi.mock("../src/config", () => ({
+  globalOptions: { target: "Witchess Bishop" },
+}));
 vi.mock("../src/garboValue", () => ({}));
 vi.mock("grimoire-kolmafia", () => ({}));
 vi.mock("../src/farmingStrategy", () => ({
@@ -65,12 +68,17 @@ vi.mock("../src/lib", async (original) => ({
   ...(await original<typeof import("../src/lib")>()),
   burnLibrams: vi.fn(),
   howManySausagesCouldIEat: () => 1,
+  isStrongScaler: () => state.strongScaler,
 }));
 
 import { eat, restoreHp, restoreMp, useSkill } from "kolmafia";
 import { uneffect } from "libram";
 import { burnLibrams } from "../src/lib";
-import { preparePurpleCandleFight, safeRestore } from "../src/restore";
+import {
+  prepareCopyTargetFight,
+  preparePurpleCandleFight,
+  safeRestore,
+} from "../src/restore";
 
 beforeEach(() => {
   Object.assign(state, {
@@ -82,6 +90,7 @@ beforeEach(() => {
     drunkenness: 0,
     candle: false,
     purple: false,
+    strongScaler: false,
     hp: 1,
   });
   vi.clearAllMocks();
@@ -178,4 +187,28 @@ test("partial recovery stops the chain, but a spent candle needs no top-up", () 
   state.purple = true;
   preparePurpleCandleFight();
   expect(restoreHp).toHaveBeenCalledTimes(1);
+});
+
+test("strong scaling copy targets top up HP even without Purple Candle", () => {
+  Object.assign(state, { hp: 550, strongScaler: true });
+  vi.mocked(restoreHp).mockImplementationOnce((target) => {
+    state.hp = target;
+    return true;
+  });
+  prepareCopyTargetFight();
+  expect(state.hp).toBe(900);
+  expect(restoreHp).toHaveBeenCalledWith(900);
+
+  vi.mocked(restoreHp).mockClear();
+  state.strongScaler = false;
+  state.hp = 550;
+  prepareCopyTargetFight();
+  expect(restoreHp).not.toHaveBeenCalled();
+});
+
+test("partial recovery stops a strong scaling copy-target fight", () => {
+  Object.assign(state, { hp: 550, strongScaler: true });
+  expect(prepareCopyTargetFight).toThrow(
+    /scaling target Witchess Bishop: 550\/900 HP/,
+  );
 });

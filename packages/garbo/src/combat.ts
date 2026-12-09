@@ -262,7 +262,8 @@ export class Macro extends StrictMacro {
   }
 
   delevel(): Macro {
-    return this.tryHaveSkill($skill`Curse of Weaksauce`)
+    return this.tryHaveSkill($skill`Entangling Noodles`)
+      .tryHaveSkill($skill`Curse of Weaksauce`)
       .externalIf(
         shouldAffirmationHate(),
         Macro.tryHaveItem(
@@ -275,7 +276,6 @@ export class Macro extends StrictMacro {
       )
       .tryHaveSkill($skill`Pocket Crumbs`)
       .tryHaveItem($item`train whistle`)
-      .tryHaveSkill($skill`Entangling Noodles`)
       .tryHaveItem($item`little red book`)
       .tryHaveItem($item`Rain-Doh blue balls`)
       .tryHaveItem($item`Rain-Doh indigo cup`);
@@ -634,6 +634,9 @@ export class Macro extends StrictMacro {
     const riftId = toInt($location`Shadow Rift`);
     const canPinata =
       haveEquipped($item`Cincho de Mayo`) && CinchoDeMayo.currentCinch() >= 5;
+    const skipTargetAttack = isStrongScaler(globalOptions.target)
+      ? ` && !monsterid ${globalOptions.target.id}`
+      : "";
     return this.externalIf(
       myClass() === $class`Sauceror` && have($skill`Curse of Weaksauce`),
       Macro.trySkill($skill`Curse of Weaksauce`),
@@ -651,7 +654,7 @@ export class Macro extends StrictMacro {
       .externalIf(
         !(myClass() === $class`Sauceror` && have($skill`Curse of Weaksauce`)),
         Macro.while_(
-          `!pastround 24 && !hppercentbelow 25 && !missed 1 && !snarfblat ${riftId}`,
+          `!pastround 24 && !hppercentbelow 25 && !missed 1 && !snarfblat ${riftId}${skipTargetAttack}`,
           Macro.attack(),
         ),
       )
@@ -709,12 +712,30 @@ export class Macro extends StrictMacro {
     );
   }
 
-  // Special handling for resistant targets
+  // Special handling for resistant or dangerous scaling targets
   killTarget(): Macro {
     if (
       globalOptions.target.elementalResistance <= 75 &&
       globalOptions.target.physicalResistance <= 75
     ) {
+      // Scaling defense neutralizes Lunging Thrust-Smack when off-stat Muscle
+      // buffs (e.g. Inspired Chef) edge Muscle past Mysticality; spells ignore defense.
+      if (
+        isStrongScaler(globalOptions.target) &&
+        myClass() !== $class`Seal Clubber` &&
+        myBuffedstat($stat`Mysticality`) * 1.5 >= myBuffedstat($stat`Muscle`)
+      ) {
+        return this.if_(
+          globalOptions.target,
+          Macro.trySkillRepeat(
+            $skill`Saucegeyser`,
+            $skill`Weapon of the Pastalord`,
+            $skill`Cannelloni Cannon`,
+            $skill`Wave of Sauce`,
+            $skill`Saucestorm`,
+          ),
+        );
+      }
       return this;
     }
     return this.if_(
@@ -869,7 +890,7 @@ export class Macro extends StrictMacro {
         // Egg laying gives the monster a free hit. Save health for the kill
         // and do not restart stasis if another macro runs later in this fight.
         Macro.while_(
-          `${Macro.makeBALLSPredicate($skill`%fn, lay an egg`)} && !hppercentbelow 75 && !pastround 2`,
+          `${Macro.makeBALLSPredicate($skill`%fn, lay an egg`)} && !hppercentbelow 75 && !times 3 && !pastround 5`,
           Macro.skill($skill`%fn, lay an egg`),
         ),
       ),

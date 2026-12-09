@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.49 - 2026-12-09
+
+- Delevel and heal before scaling copy-target fights when the monster's cap plus doubled backup ML exceeds buffed Moxie. Cast Entangling Noodles before Curse of Weaksauce, skip unbuffed attacks against dangerous scaling targets, and cast spells instead of Lunging Thrust-Smack when off-stat Muscle buffs edge past Mysticality.
+- Replace `-tie` with `tie` on free non-meat copy-target outfits so broken partial outfits like Flimsy Plastic Armor do not stay equipped after the MP buff pass.
+
 ## 1.0.1-nightcap.48 - 2026-12-08
 
 - Bring in 1 upstream commit through loathers/garbage-collector@1a5ae507.

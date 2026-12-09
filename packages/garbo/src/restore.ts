@@ -13,8 +13,14 @@ import {
 } from "kolmafia";
 import { $effect, $item, $monster, $skill, get, have, uneffect } from "libram";
 import { checkCombatSafety } from "./combatSafety";
+import { globalOptions } from "./config";
 import { FarmingStrategy } from "./farmingStrategy";
-import { burnLibrams, howManySausagesCouldIEat, sober } from "./lib";
+import {
+  burnLibrams,
+  howManySausagesCouldIEat,
+  isStrongScaler,
+  sober,
+} from "./lib";
 
 export function safeRestoreMpTarget(): number {
   //  If our max MP is close to 200, we could be restoring every turn even if we don't need to, avoid that case.
@@ -29,8 +35,27 @@ export function preparePurpleCandleFight(): void {
   if (
     !have($skill`Blow the Purple Candle!`) ||
     have($effect`Everything Looks Purple`)
-  )
+  ) {
     return;
+  }
+  topUpCopyTargetHp("a Purple Candle chain");
+}
+
+/** Top up HP before copy-target fights that can chain or scale dangerously. */
+export function prepareCopyTargetFight(): void {
+  if (
+    have($skill`Blow the Purple Candle!`) &&
+    !have($effect`Everything Looks Purple`)
+  ) {
+    topUpCopyTargetHp("a Purple Candle chain");
+    return;
+  }
+  if (isStrongScaler(globalOptions.target)) {
+    topUpCopyTargetHp(`scaling target ${globalOptions.target}`);
+  }
+}
+
+function topUpCopyTargetHp(reason: string): void {
   checkCombatSafety();
   const target = Math.min(
     Math.ceil(myMaxhp() * 0.9),
@@ -39,9 +64,7 @@ export function preparePurpleCandleFight(): void {
   if (myHp() >= target) return;
   restoreHp(target);
   if (myHp() < target) {
-    throw new Error(
-      `Cannot prepare for a Purple Candle chain: ${myHp()}/${target} HP.`,
-    );
+    throw new Error(`Cannot prepare for ${reason}: ${myHp()}/${target} HP.`);
   }
 }
 

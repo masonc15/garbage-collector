@@ -25,6 +25,7 @@ import {
   mpCost,
   myAdventures,
   myBjornedFamiliar,
+  myBuffedstat,
   myEnthronedFamiliar,
   myFamiliar,
   myFullness,
@@ -60,6 +61,7 @@ import {
   $location,
   $monster,
   $skill,
+  $stat,
   $thralls,
   ActionSource,
   bestLibramToCast,
@@ -946,8 +948,14 @@ function scalerCap(monster: Monster): number {
 }
 
 const STRONG_SCALER_THRESHOLD = 1_000;
-export const isStrongScaler = (m: Monster) =>
-  scalerCap(m) > STRONG_SCALER_THRESHOLD;
+export const isStrongScaler = (m: Monster): boolean => {
+  const cap = scalerCap(m);
+  if (cap === 0) return false;
+  if (cap > STRONG_SCALER_THRESHOLD) return true;
+  // Back-Up to your Last Enemy applies +ML twice against scaling monsters.
+  const effectiveMl = Math.max(0, numericModifier("Monster Level"));
+  return myBuffedstat($stat`Moxie`) < cap + effectiveMl * 2 + 10;
+};
 
 export const isFreeAndCopyable = (monster: Monster) =>
   monster.copyable && monster.attributes.includes("FREE");
