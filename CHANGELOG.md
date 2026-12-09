@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1-nightcap.50 - 2026-12-09
+
+- Require 1 Cold Resistance in `freeFightOutfit` and `meatTargetOutfit` when adventuring at The Icy Peak, so Peridot UR fishing and wanderer fights do not drop cold protection after `canAdventure` passed.
+
 ## 1.0.1-nightcap.49 - 2026-12-09
 
 - Delevel and heal before scaling copy-target fights when the monster's cap plus doubled backup ML exceeds buffed Moxie. Cast Entangling Noodles before Curse of Weaksauce, skip unbuffed attacks against dangerous scaling targets, and cast spells instead of Lunging Thrust-Smack when off-stat Muscle buffs edge past Mysticality.

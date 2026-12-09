@@ -111,6 +111,12 @@ export function freeFightOutfit(
 
   if (location.environment === "underwater") outfit.modifier.push("+sea");
   if (
+    location === $location`The Icy Peak` &&
+    !outfit.modifier.some((m) => /cold res/i.test(m))
+  ) {
+    outfit.modifier.push("Cold Resistance 1 min 1 max");
+  }
+  if (
     MonodentOfTheSea.waveZone()?.id === location.id &&
     !have($effect`Fishy`)
   ) {
