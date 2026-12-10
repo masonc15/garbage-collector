@@ -68,6 +68,7 @@ vi.mock("../src/resources/chestMimic", () => ({
 }));
 vi.mock("../src/resources/stillsuit", () => ({ stillsuitBonus: () => 0 }));
 vi.mock("../src/config", () => ({ globalOptions: { ascend: false } }));
+vi.mock("../src/familiar/lib", () => ({ canOpenRedPresent: () => false }));
 vi.mock("../src/familiar/experienceFamiliars", () => ({
   experienceChargingValue: () => 0,
 }));
