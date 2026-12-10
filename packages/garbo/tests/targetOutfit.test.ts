@@ -51,7 +51,10 @@ vi.mock("libram", () => ({
 vi.mock("../src/familiar/freeFightFamiliar", () => ({
   freeFightFamiliar: () => "Grey Goose",
 }));
-vi.mock("../src/familiar/lib", () => ({ tuneSnapper: vi.fn() }));
+vi.mock("../src/familiar/lib", () => ({
+  canOpenRedPresent: () => false,
+  tuneSnapper: vi.fn(),
+}));
 vi.mock("../src/familiar/meatFamiliar", () => ({
   meatFamiliar: () => "Leprechaun",
   underwaterMeatFamiliar: () => "Leprechaun",
