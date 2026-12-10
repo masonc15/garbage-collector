@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.51 - 2026-12-10
+
+- Bring in 1 upstream commit through loathers/garbage-collector@715e2920.
+- No Nightcap change.
+
 ## 1.0.1-nightcap.50 - 2026-12-09
 
 - Require 1 Cold Resistance in `freeFightOutfit` and `meatTargetOutfit` when adventuring at The Icy Peak, so Peridot UR fishing and wanderer fights do not drop cold protection after `canAdventure` passed.
