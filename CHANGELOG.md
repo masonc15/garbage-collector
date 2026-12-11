@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.56 - 2026-12-11
+
+- Bring in 1 upstream commit through loathers/garbage-collector@c44936fd.
+- No Nightcap change.
+
 ## 1.0.1-nightcap.55 - 2026-12-11
 
 - Bring in 1 upstream commit through loathers/garbage-collector@95a0db4a.
