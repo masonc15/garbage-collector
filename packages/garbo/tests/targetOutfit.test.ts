@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("garbo-lib", () => ({ underwater: () => false }));
 vi.mock("grimoire-kolmafia", () => ({
   Outfit: {
     from: (spec?: { modifier?: string[] }) => ({

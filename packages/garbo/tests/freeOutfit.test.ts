@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
   location: "The Icy Peak",
 }));
 
+vi.mock("garbo-lib", () => ({ underwater: () => false }));
 vi.mock("grimoire-kolmafia", () => ({
   Outfit: {
     from: (spec?: { modifier?: string[] }) => ({
