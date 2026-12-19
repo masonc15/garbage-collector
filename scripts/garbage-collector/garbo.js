@@ -18713,7 +18713,7 @@ function isQuickCombat() {
 }
 
 /** Reward data maintained by tools/updateSocp.mts. */
-// SoCP drop list updated 16 December 2026
+// SoCP drop list updated 17 December 2026
 var dailySpecials = {
   "Five": {
     "min": 10,
@@ -18723,7 +18723,7 @@ var dailySpecials = {
   "Four": {
     "min": 101,
     "max": 500,
-    "items": ["\"caramel\" orange", "BittyCar HotCar", "Crimbeau de toilette", "Crimbo Factory surprise box", "Crimboysters Rockefeller", "Elf Guard safety bear", "Uncle Greenspan's Bathroom Finance Guide", "battered Crimbo Crate", "bottle of Crimbognac", "cheap elven gloves", "cloning kit", "clovermint", "cyborg stompin' boot", "elven socks", "iron chain", "penguin thesaurus", "peppermint-scented socks", "pine cone", "reindeer hammer", "stuffed kraken", "deck of tropical cards", "set of jacks"]
+    "items": ["\"caramel\" orange", "BittyCar HotCar", "Crimbeau de toilette", "Crimbo Factory surprise box", "Crimboysters Rockefeller", "Elf Guard safety bear", "Uncle Greenspan's Bathroom Finance Guide", "battered Crimbo Crate", "bottle of Crimbognac", "cheap elven gloves", "cloning kit", "clovermint", "cyborg stompin' boot", "elven socks", "iron chain", "penguin thesaurus", "peppermint-scented socks", "pine cone", "reindeer hammer", "stuffed kraken", "deck of tropical cards", "set of jacks", "lollipop cufflinks"]
   },
   "Three": {
     "min": 501,
@@ -20576,7 +20576,7 @@ function checkGithubVersion() {
       // Query GitHub for latest release commit
       var gitBranches = JSON.parse(gitData);
       var releaseSHA = (_gitBranches$find = gitBranches.find(branchInfo => branchInfo.name === "release")) === null || _gitBranches$find === void 0 || (_gitBranches$find = _gitBranches$find.commit) === null || _gitBranches$find === void 0 ? void 0 : _gitBranches$find.sha;
-      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"dc0b94ad7216daea6865136ee46ab9a370f2898c"})`);
+      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"6af36eb647dd8298d6c3d5d50cf7d9286bf3ea74"})`);
       if (releaseSHA === localSHA) {
         kolmafia.print("Garbo is up to date!", HIGHLIGHT);
       } else if (releaseSHA === undefined) {
@@ -29189,7 +29189,7 @@ function findDonateMonster(onlyFree) {
   var incomplete = queryEggNetIncomplete();
   var priority = queryEggNetPriority();
   if (incomplete.size === 0) return undefined;
-  var maxMonsterId = $monster`attentive demon`.id; // Last Update Dec 3 2026
+  var maxMonsterId = $monster`1-Horned Demon`.id; // Last Update Dec 18 2026
   var banned = new Set([].concat(_toConsumableArray($monsters.all().filter(x => x.attributes.includes("BOSS") || x.attributes.includes("NOCOPY") || onlyFree && !x.attributes.includes("FREE"))), _toConsumableArray($monsters`quadfaerie, cursed villager, plywood cultists, barrow wraith?, Source Agent`)));
   // Find the monster that needs the most eggs, adding in a small amount of variance as a tiebreaker
   var monster = findMonster(m => m.id <= maxMonsterId && incomplete.has(m) && !banned.has(m), m => 100 - (incomplete.get(m ?? kolmafia.Monster.none) ?? 0) + (priority.get(m) ?? 0) * 1000 + Math.sin((kolmafia.toInt(kolmafia.myId()) << 5) + kolmafia.myDaycount() + m.id));
@@ -36476,7 +36476,7 @@ function main() {
 
         // 1. make an outfit (amulet coin, pantogram, etc), misc other stuff (VYKEA, songboom, robortender drinks)
         dailySetup();
-        var preventEquip = $items`broken champagne bottle, Spooky Putty snake, Spooky Putty mitre, Spooky Putty leotard, Spooky Putty ball, papier-mitre, papier-mâchéte, papier-mâchine gun, papier-masque, papier-mâchuridars, smoke ball, stinky fannypack, dice-shaped backpack, Amulet of Perpetual Darkness, fiberglass foil`;
+        var preventEquip = $items`broken champagne bottle, Spooky Putty snake, Spooky Putty mitre, Spooky Putty leotard, Spooky Putty ball, papier-mitre, papier-mâchéte, papier-mâchine gun, papier-masque, papier-mâchuridars, smoke ball, stinky fannypack, dice-shaped backpack, Amulet of Perpetual Darkness, fiberglass foil, familiar shackle`;
         if (isQuickGear()) {
           // Brimstone equipment explodes the number of maximize combinations
           preventEquip.push.apply(preventEquip, _toConsumableArray($items`Brimstone Bludgeon, Brimstone Bunker, Brimstone Brooch, Brimstone Bracelet, Brimstone Boxers, Brimstone Beret`));
