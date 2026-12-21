@@ -18713,7 +18713,7 @@ function isQuickCombat() {
 }
 
 /** Reward data maintained by tools/updateSocp.mts. */
-// SoCP drop list updated 17 December 2026
+// SoCP drop list updated 18 December 2026
 var dailySpecials = {
   "Five": {
     "min": 10,
@@ -18733,7 +18733,7 @@ var dailySpecials = {
   "Two": {
     "min": 1501,
     "max": 2500,
-    "items": ["A Crimbo Carol, Ch. 1", "A Crimbo Carol, Ch. 2", "A Crimbo Carol, Ch. 3", "A Crimbo Carol, Ch. 4", "A Crimbo Carol, Ch. 5", "A Crimbo Carol, Ch. 6", "CRIMBCO Employee Handbook (chapter 1)", "CRIMBCO Employee Handbook (chapter 2)", "CRIMBCO Employee Handbook (chapter 3)", "CRIMBCO Employee Handbook (chapter 4)", "CRIMBCO Employee Handbook (chapter 5)", "Hanukkimbo dreidl", "Jackass Plumber home game", "Lil' Snowball Factory", "Mini-Crimbot crate", "The Big Book of Communism", "Trivial Avocations board game", "barrel-aged eggnog", "deactivated mini-Trainbot", "deluxe fax machine", "festive egg sac", "pet anchor", "pet bad vibe", "portable photocopier", "robotronic egg", "sturdy Crimbo crate", "warehouse key", "yule pup", "Lump-Stacking for Beginners", "The Spirit of Giving"]
+    "items": ["A Crimbo Carol, Ch. 1", "A Crimbo Carol, Ch. 2", "A Crimbo Carol, Ch. 3", "A Crimbo Carol, Ch. 4", "A Crimbo Carol, Ch. 5", "A Crimbo Carol, Ch. 6", "CRIMBCO Employee Handbook (chapter 1)", "CRIMBCO Employee Handbook (chapter 2)", "CRIMBCO Employee Handbook (chapter 3)", "CRIMBCO Employee Handbook (chapter 4)", "CRIMBCO Employee Handbook (chapter 5)", "Hanukkimbo dreidl", "Jackass Plumber home game", "Lil' Snowball Factory", "Mini-Crimbot crate", "The Big Book of Communism", "Trivial Avocations board game", "barrel-aged eggnog", "deactivated mini-Trainbot", "deluxe fax machine", "festive egg sac", "pet anchor", "pet bad vibe", "portable photocopier", "robotronic egg", "sturdy Crimbo crate", "warehouse key", "yule pup", "Lump-Stacking for Beginners", "The Spirit of Giving", "tropical wrapping paper"]
   },
   "One": {
     "min": 2501,
@@ -18942,7 +18942,7 @@ function underwater(location) {
 }
 var ILLEGAL_PARENTS = ["Clan Basement", "Psychoses", "PirateRealm", "A Monorail Station", "Memories"];
 var ILLEGAL_ZONES = ["The Drip", "Suburbs", "The Mer-Kin Deepcity"];
-var canAdventureOrUnlockSkipList = [].concat(_toConsumableArray($locations`The Caliginous Abyss, The Skate Park, The Bubblin' Caldera, Barrrney's Barrr, The F'c'le, The Poop Deck, Belowdecks, The Secret Government Laboratory, The Dire Warren, Inside the Palindome, The Haiku Dungeon, An Incredibly Strange Place (Bad Trip), An Incredibly Strange Place (Mediocre Trip), An Incredibly Strange Place (Great Trip), El Vibrato Island, The Daily Dungeon, Trick-or-Treating, Seaside Megalopolis, The Orcish Frat House, Through the Spacegate, Mt. Molehill`), _toConsumableArray(kolmafia.Location.all().filter(_ref => {
+var canAdventureOrUnlockSkipList = [].concat(_toConsumableArray($locations`Endless Hell Labyrinth, The Caliginous Abyss, The Skate Park, The Bubblin' Caldera, Barrrney's Barrr, The F'c'le, The Poop Deck, Belowdecks, The Secret Government Laboratory, The Dire Warren, Inside the Palindome, The Haiku Dungeon, An Incredibly Strange Place (Bad Trip), An Incredibly Strange Place (Mediocre Trip), An Incredibly Strange Place (Great Trip), El Vibrato Island, The Daily Dungeon, Trick-or-Treating, Seaside Megalopolis, The Orcish Frat House, Through the Spacegate, Mt. Molehill`), _toConsumableArray(kolmafia.Location.all().filter(_ref => {
   var parent = _ref.parent,
     zone = _ref.zone;
   return ILLEGAL_PARENTS.includes(parent) || ILLEGAL_ZONES.includes(zone);
@@ -20576,7 +20576,7 @@ function checkGithubVersion() {
       // Query GitHub for latest release commit
       var gitBranches = JSON.parse(gitData);
       var releaseSHA = (_gitBranches$find = gitBranches.find(branchInfo => branchInfo.name === "release")) === null || _gitBranches$find === void 0 || (_gitBranches$find = _gitBranches$find.commit) === null || _gitBranches$find === void 0 ? void 0 : _gitBranches$find.sha;
-      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"6af36eb647dd8298d6c3d5d50cf7d9286bf3ea74"})`);
+      kolmafia.print(`Local Version: ${localSHA} (built from ${"main"}@${"d4cabcf219b81a11c477c26689c1f0810f6564d3"})`);
       if (releaseSHA === localSHA) {
         kolmafia.print("Garbo is up to date!", HIGHLIGHT);
       } else if (releaseSHA === undefined) {
