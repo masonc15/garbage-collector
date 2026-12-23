@@ -1,8 +1,7 @@
 import { canAdventure, Location, totalTurnsPlayed } from "kolmafia";
-import { $item, $location, $monster, get } from "libram";
+import { $location, $monster, get } from "libram";
 import { Macro } from "../../combat";
 import { GarboStrategy } from "../../combatStrategy";
-import { sober } from "../../lib";
 import { meatTargetOutfit } from "../../outfit/target";
 import type { FarmingTask } from "../engine";
 
@@ -24,11 +23,7 @@ export const lightsOutTask: FarmingTask = {
     totalTurnsPlayed() % 37 === 0,
   completed: () => totalTurnsPlayed() === get("lastLightsOutTurn"),
   do: () => get("nextSpookyravenStephenRoom") as Location,
-  outfit: () =>
-    meatTargetOutfit(sober() ? {} : { offhand: $item`Drunkula's wineglass` }, {
-      location: get("nextSpookyravenStephenRoom") ?? $location.none,
-      target: $monster`Stephen Spookyraven`,
-    }),
+  outfit: ({ adventure }) => meatTargetOutfit(adventure),
   spendsTurn: isSteve,
   combat: new GarboStrategy(() =>
     Macro.if_($monster`Stephen Spookyraven`, Macro.basicCombat()).abortWithMsg(

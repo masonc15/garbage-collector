@@ -1,8 +1,6 @@
+import { Outfit } from "grimoire-kolmafia";
+import { $location } from "libram";
 import { expect, test, vi } from "vitest";
-
-const state = vi.hoisted(() => ({
-  location: "The Icy Peak",
-}));
 
 vi.mock("garbo-lib", () => ({ underwater: () => false }));
 vi.mock("grimoire-kolmafia", () => ({
@@ -48,28 +46,36 @@ vi.mock("../src/lib", () => ({
   combatOutcomeWeight: () => 1,
 }));
 vi.mock("../src/garboWanderer", () => ({
-  toAdventure: () => ({ location: state.location, wanderTarget: null }),
+  toAdventure: (location: string) => ({ location, wanderTarget: null }),
   wanderer: () => ({ getEquipment: () => [] }),
 }));
 vi.mock("../src/outfit/bjorn", () => ({
+  applyBjorn: vi.fn(),
   chooseBjorn: () => ({ familiar: "Cookbookbat", value: 0 }),
 }));
 vi.mock("../src/outfit/dropsgear", () => ({
   bonusGear: () => new Map(),
   toyCupidBow: () => new Map(),
 }));
+vi.mock("../src/potions", () => ({ effectValue: () => 0 }));
+vi.mock("../src/outfit/valuation", () => ({
+  adventureValues: () => ({
+    monsters: new Map(),
+    meatDropValue: 0,
+    itemDropValue: 0,
+  }),
+}));
 vi.mock("../src/outfit/lib", () => ({
-  BonusEquipMode: { DMT: "DMT", FREE: "FREE" },
+  createOutfit: (_location: unknown, spec: object) => Outfit.from(spec),
+  applyDropValues: vi.fn(),
   applyCheeseBonus: vi.fn(),
-  cleaverCheck: vi.fn(),
-  validateGarbageFoldable: vi.fn(),
 }));
 vi.mock("../src/resources/chestMimic", () => ({
   mimicExperienceNeeded: () => 0,
 }));
 vi.mock("../src/resources/stillsuit", () => ({ stillsuitBonus: () => 0 }));
 vi.mock("../src/config", () => ({ globalOptions: { ascend: false } }));
-vi.mock("../src/familiar/lib", () => ({ canOpenRedPresent: () => false }));
+vi.mock("../src/familiar/lib", () => ({ equipRedPresentSunglasses: vi.fn() }));
 vi.mock("../src/familiar/experienceFamiliars", () => ({
   experienceChargingValue: () => 0,
 }));
@@ -80,20 +86,17 @@ vi.mock("../src/familiar/toyCupidBowValue", () => ({
 import { freeFightOutfit } from "../src/outfit/free";
 
 test("freeFightOutfit requires 1 Cold Resistance for The Icy Peak unless already constrained", () => {
-  state.location = "The Icy Peak";
-  const outfit = freeFightOutfit({}, "The Icy Peak" as never);
+  const outfit = freeFightOutfit($location`The Icy Peak`);
   expect(outfit.modifier).toContain("Cold Resistance 1 min 1 max");
 
-  const ghost = freeFightOutfit(
-    { modifier: ["Cold Resistance 5 min"] },
-    "The Icy Peak" as never,
-  );
+  const ghost = freeFightOutfit($location`The Icy Peak`, {
+    modifier: ["Cold Resistance 5 min"],
+  });
   expect(ghost.modifier).toContain("Cold Resistance 5 min");
   expect(ghost.modifier).not.toContain("Cold Resistance 1 min 1 max");
 });
 
 test("freeFightOutfit leaves Cold Resistance untouched outside The Icy Peak", () => {
-  state.location = "Cobb's Knob Treasury";
-  const outfit = freeFightOutfit({}, "Cobb's Knob Treasury" as never);
+  const outfit = freeFightOutfit($location`Cobb's Knob Treasury`);
   expect(outfit.modifier).not.toContain("Cold Resistance 1 min 1 max");
 });

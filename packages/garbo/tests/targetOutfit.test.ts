@@ -1,8 +1,8 @@
+import { $location } from "libram";
 import { expect, test, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   targetingMeat: false,
-  location: "The Dire Warren",
   target: {
     attributes: "FREE Scale: 7 Cap: 600 Floor: 25 Init: -10000 P: dude",
   },
@@ -31,7 +31,7 @@ vi.mock("grimoire-kolmafia", () => ({
   },
 }));
 vi.mock("kolmafia", () => ({
-  Monster: class {},
+  availableAmount: () => 0,
   booleanModifier: () => false,
   cliExecute: vi.fn(),
   meatDrop: () => 0,
@@ -41,6 +41,8 @@ vi.mock("libram", () => ({
   $effect: (s: TemplateStringsArray) => s[0],
   $familiar: (s: TemplateStringsArray) => s[0],
   $item: (s: TemplateStringsArray) => s[0],
+  $slots: (s: TemplateStringsArray) => s[0].split(", "),
+  getFoldGroup: () => [],
   $items: (s: TemplateStringsArray) => s[0].split(", "),
   $location: Object.assign((s: TemplateStringsArray) => s[0], { none: "none" }),
   $monster: (s: TemplateStringsArray) => s[0],
@@ -53,7 +55,7 @@ vi.mock("../src/familiar/freeFightFamiliar", () => ({
   freeFightFamiliar: () => "Grey Goose",
 }));
 vi.mock("../src/familiar/lib", () => ({
-  canOpenRedPresent: () => false,
+  equipRedPresentSunglasses: vi.fn(),
   tuneSnapper: vi.fn(),
 }));
 vi.mock("../src/familiar/meatFamiliar", () => ({
@@ -61,27 +63,31 @@ vi.mock("../src/familiar/meatFamiliar", () => ({
   underwaterMeatFamiliar: () => "Leprechaun",
 }));
 vi.mock("../src/outfit/bjorn", () => ({
+  applyBjorn: vi.fn(),
   chooseBjorn: () => ({ familiar: "Leprechaun", value: 0 }),
 }));
 vi.mock("../src/outfit/dropsgear", () => ({
+  bonusGearSets: { meatTarget: [] },
   bonusGear: () => new Map(),
   toyCupidBow: () => new Map(),
 }));
-vi.mock("../src/outfit/lib", () => ({
-  BonusEquipMode: { FREE: "FREE", MEAT_TARGET: "MEAT_TARGET" },
+vi.mock("../src/acquire", () => ({}));
+vi.mock("../src/stash", () => ({}));
+vi.mock("../src/turns", () => ({}));
+vi.mock("../src/familiar/familiarHelpers", () => ({}));
+vi.mock("../src/outfit/valuation", () => ({
+  adventureValues: () => ({
+    monsters: new Map([[state.target, 1]]),
+    meatDropValue: state.targetingMeat ? 10 : 0,
+    itemDropValue: 0,
+  }),
+}));
+vi.mock("../src/outfit/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/outfit/lib")>()),
   applyCheeseBonus: vi.fn(),
-  bestBjornalike: () => null,
-  cleaverCheck: vi.fn(),
-  familiarSlotNeededForBreathing: () => false,
-  modeValueOfMeat: () => 10,
   useUPCsIfNeeded: vi.fn(),
-  validateGarbageFoldable: vi.fn(),
-  waterBreathingEquipment: [],
 }));
-vi.mock("../src/lib", () => ({
-  songboomMeat: () => 0,
-  targetingMeat: () => state.targetingMeat,
-}));
+vi.mock("../src/lib", () => ({ sober: () => true }));
 vi.mock("../src/config", () => ({
   globalOptions: {
     get target() {
@@ -92,15 +98,14 @@ vi.mock("../src/config", () => ({
 vi.mock("../src/combat", () => ({ shouldRedigitize: () => false }));
 vi.mock("../src/resources/sealclub", () => ({ nextWeekReady: () => false }));
 vi.mock("../src/garboWanderer", () => ({
-  toAdventure: () => ({ location: state.location, target: null }),
+  toAdventure: (location: string) => ({ location, target: null }),
 }));
 
 import { meatTargetOutfit } from "../src/outfit/target";
 
 test("FREE non-meat copy targets enable tiebreaker instead of keeping broken MP gear", () => {
   state.targetingMeat = false;
-  state.location = "The Dire Warren";
-  const outfit = meatTargetOutfit({}, "The Dire Warren" as never);
+  const outfit = meatTargetOutfit($location`The Dire Warren`);
   expect(outfit.modifier).toContain("tie");
   expect(outfit.modifier).not.toContain("-tie");
   expect(outfit.modifier).not.toContain("Cold Resistance 1 min 1 max");
@@ -108,22 +113,19 @@ test("FREE non-meat copy targets enable tiebreaker instead of keeping broken MP 
 
 test("meat copy targets still maximize Meat Drop with -tie", () => {
   state.targetingMeat = true;
-  state.location = "The Dire Warren";
-  const outfit = meatTargetOutfit({}, "The Dire Warren" as never);
+  const outfit = meatTargetOutfit($location`The Dire Warren`);
   expect(outfit.modifier).toContain("10 Meat Drop");
   expect(outfit.modifier).toContain("-tie");
 });
 
 test("The Icy Peak adds a minimum Cold Resistance requirement unless already specified", () => {
   state.targetingMeat = false;
-  state.location = "The Icy Peak";
-  const outfit = meatTargetOutfit({}, "The Icy Peak" as never);
+  const outfit = meatTargetOutfit($location`The Icy Peak`);
   expect(outfit.modifier).toContain("Cold Resistance 1 min 1 max");
 
-  const withExisting = meatTargetOutfit(
-    { modifier: ["Cold Resistance 5 min"] },
-    "The Icy Peak" as never,
-  );
+  const withExisting = meatTargetOutfit($location`The Icy Peak`, {
+    modifier: ["Cold Resistance 5 min"],
+  });
   expect(withExisting.modifier).toContain("Cold Resistance 5 min");
   expect(withExisting.modifier).not.toContain("Cold Resistance 1 min 1 max");
 });
