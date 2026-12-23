@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.71 - 2026-12-23
+
+- Merge loathers/garbage-collector@11bd26a3 to value gear using the expected encounters for each adventure.
+- Keep the free copy target tiebreaker, Icy Peak cold resistance, and opt-in Stephen Spookyraven fight.
+
 ## 1.0.1-nightcap.70 - 2026-12-23
 
 - Merge loathers/garbage-collector@fda4ef77. Garbo now requires KoLmafia r29531, up from r29401.
