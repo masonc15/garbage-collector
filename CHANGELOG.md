@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.70 - 2026-12-23
+
+- Merge loathers/garbage-collector@fda4ef77. Garbo now requires KoLmafia r29531, up from r29401.
+- Use the same minimum revision in Vitest and Rollup so combat startup tests run with the production value.
+
 ## 1.0.1-nightcap.69 - 2026-12-22
 
 - Bring in 1 upstream commit through loathers/garbage-collector@3c3a3b62.
