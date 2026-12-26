@@ -25,6 +25,7 @@ class SyncTests(unittest.TestCase):
         self.git("init", "-q", "-b", BRANCH)
         (self.repo / "tools").mkdir()
         shutil.copy(SCRIPT, self.repo / "tools/sync-upstream.sh")
+        shutil.copy(SCRIPT.with_name("resolve-imports.py"), self.repo / "tools")
         (self.repo / "packages/garbo").mkdir(parents=True)
         (self.repo / "packages/garbo/package.json").write_text('{"version": "1.0.1-nightcap.1"}')
         (self.repo / "CHANGELOG.md").write_text("# Changelog\n\n")
@@ -49,6 +50,8 @@ PYTHON
 """)
         deploy.chmod(0o755)
         (self.repo / "conflict.txt").write_text("base\n")
+        self.module = Path("packages/garbo/lib.ts")
+        (self.repo / self.module).write_text('import {\n  $skill,\n  $thralls,\n} from "libram";\n')
         self.commit("base")
         self.base = self.git("rev-parse", "HEAD").stdout.strip()
         self.fork = self.root / "fork.git"
@@ -164,6 +167,32 @@ PYTHON
         (self.up / "new.txt").write_text("upstream addition")
         self.commit("nonconflicting upstream", cwd=self.up)
         self.git("push", "-q", "--force", "origin", "main", cwd=self.up)
+
+    def import_conflict(self, incoming):
+        self.prepare_clean_merge()
+        for repo, names, remote, branch in [(self.repo, ["$stat"], "fork", BRANCH),
+                                             (self.up, incoming, "origin", "main")]:
+            path = repo / self.module
+            additions = "".join(f"  {name},\n" for name in names)
+            path.write_text(path.read_text().replace("  $thralls", additions + "  $thralls"))
+            self.commit("add names", cwd=repo)
+            self.git("push", "-q", remote, branch, cwd=repo)
+
+    def test_superset_imports_reach_validation(self):
+        self.import_conflict(["$slot", "$stat"])
+        r = self.run_sync("--no-push", "--no-notify")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Resolved additive", r.stdout)
+        merged = self.git("show", f"refs/garbo-upstream-sync/verified:{self.module}").stdout
+        self.assertEqual(merged, (self.up / self.module).read_text())
+        self.assertTrue((self.root / "kol/builds").exists())
+
+    def test_divergent_imports_still_block(self):
+        self.import_conflict(["$slot"])
+        r = self.run_sync("--no-notify")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(str(self.module), (self.state / "blocked").read_text())
+        self.assertFalse((self.root / "kol/builds").exists())
 
     def test_success_publishes_validated_merge_without_changing_source(self):
         self.prepare_clean_merge()

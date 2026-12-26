@@ -20,7 +20,7 @@ UPSTREAM=${GARBO_UPSTREAM_URL:-https://github.com/loathers/garbage-collector.git
 BRANCH=fix/low-resource-farming
 KOL_DIR=${KOL_DIR:-$HOME/docker/kol}
 STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/garbo-upstream-sync
-SYNC_VERSION=1.2.0
+SYNC_VERSION=1.3.0
 NO_NOTIFY=0
 NO_PUSH=0
 RETRY_BLOCKED=0
@@ -85,9 +85,16 @@ merge_upstream() {
     count=$(git rev-list --count HEAD..upstream/main)
     subject=$(git log -1 --format=%s upstream/main)
     log "merging $count upstream commits through $upstream ($subject)"
-    if ! git merge -q --no-ff --no-edit -m "merge upstream main" upstream/main; then
+    if ! git -c merge.conflictStyle=diff3 merge -q --no-ff --no-edit -m "merge upstream main" upstream/main; then
         conflicts=$(git diff --name-only --diff-filter=U)
-        if [ "$conflicts" != yarn.lock ]; then
+        if [ -z "$conflicts" ] || [ ! -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then
+            log "merge failed without a resolvable conflict"
+            exit 1
+        fi
+        # Use the helper from the source checkout, not the incoming tree.
+        python3 "$SYNC_REPO/tools/resolve-imports.py"
+        conflicts=$(git diff --name-only --diff-filter=U)
+        if [ -n "$conflicts" ] && [ "$conflicts" != yarn.lock ]; then
             if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then git merge --abort; fi
             log "conflicts: $conflicts"
             if [ -n "$conflicts" ]; then block_merge "conflicts: $conflicts"; fi
@@ -99,8 +106,10 @@ merge_upstream() {
             exit 1
         fi
         # Two dependency changes: take upstream's lockfile and let yarn re-add ours.
-        git checkout -q --theirs yarn.lock
-        git add yarn.lock
+        if [ "$conflicts" = yarn.lock ]; then
+            git checkout -q --theirs yarn.lock
+            git add yarn.lock
+        fi
         git commit -q --no-edit
     fi
     if ! yarn install >"$STATE_DIR/build.log" 2>&1; then

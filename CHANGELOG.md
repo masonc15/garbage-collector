@@ -1,5 +1,9 @@
 # Changelog
 
+## Sync 1.3.0 - 2026-12-26
+
+- Accept overlapping additions to named TypeScript imports only when one list includes the other and the base hunk is empty. Keep all validation gates and block ambiguous conflicts.
+
 ## 1.0.1-nightcap.71 - 2026-12-23
 
 - Merge loathers/garbage-collector@11bd26a3 to value gear using the expected encounters for each adventure.
