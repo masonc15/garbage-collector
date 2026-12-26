@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.73 - 2026-12-26
+
+- Bring in 1 upstream commit through loathers/garbage-collector@eace0dca.
+- No Nightcap change.
+
 ## 1.0.1-nightcap.72 - 2026-12-26
 
 - Merge upstream through 097d954e for farming delevel decisions and the gummi bowtie. Preserve Nightcap's stat checks.
