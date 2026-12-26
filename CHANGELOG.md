@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1-nightcap.72 - 2026-12-26
+
+- Merge upstream through 097d954e for farming delevel decisions and the gummi bowtie. Preserve Nightcap's stat checks.
+
 ## Sync 1.3.0 - 2026-12-26
 
 - Accept overlapping additions to named TypeScript imports only when one list includes the other and the base hunk is empty. Keep all validation gates and block ambiguous conflicts.
