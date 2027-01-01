@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1-nightcap.75 - 2027-01-01
+
+- Merge upstream through ab95cb8e for Grimoire 0.4.0 and The Night Before Crimbo, Ch. 1.
+- Keep low-adventure farming checks and the free copy target tiebreaker. Respect explicit drop weights and higher Cold Resistance requirements at The Icy Peak.
+
 ## 1.0.1-nightcap.74 - 2026-12-29
 
 - Bring in 1 upstream commit through loathers/garbage-collector@a232f14e.
