@@ -1,3 +1,4 @@
+import { getTasks, Quest } from "grimoire-kolmafia";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
@@ -9,7 +10,11 @@ const state = vi.hoisted(() => ({
 vi.mock("kolmafia", () => ({
   myAdventures: () => state.adventures,
   myTurncount: () => 100,
-  maximize: vi.fn(),
+  fileToBuffer: () => "",
+  maximize: (expression: string) => {
+    state.events.push(expression);
+    return true;
+  },
   eat: (n: number) => {
     state.events.push("eat");
     state.adventures += n;
@@ -17,6 +22,9 @@ vi.mock("kolmafia", () => ({
   },
 }));
 vi.mock("libram", () => ({
+  Requirement: class {},
+  booleanModifiers: [],
+  get: () => "",
   $item: ([name]: string[]) => ({ name, dailyusesleft: 0 }),
   DesignerSweatpants: { canUseSkill: () => false },
   $skill: () => ({ dailylimit: 0 }),
@@ -40,8 +48,11 @@ vi.mock("../src/tasks/farm/nonBarfTurn", () => ({
 vi.mock("../src/tasks/farm/wanderer", () => ({ WandererQuest: { tasks: [] } }));
 vi.mock("../src/tasks/farm/farmTurn", () => ({
   FarmTurnQuest: () => ({
+    name: "Farm",
     tasks: [
       {
+        name: "Turn",
+        completed: () => false,
         do: () => {
           state.events.push("farm");
           state.adventures--;
@@ -51,23 +62,19 @@ vi.mock("../src/tasks/farm/farmTurn", () => ({
   }),
 }));
 type TestTask = {
+  name: string;
   ready?: () => boolean;
-  completed?: () => boolean;
+  completed: () => boolean;
+  prepare?: () => void;
   do: () => void;
 };
 vi.mock("../src/tasks/engine", () => ({
   runGarboQuests: vi.fn(),
-  runGarboFarmQuests: (
-    quests: { completed?: () => boolean; tasks: TestTask[] }[],
-  ) => {
-    for (const quest of quests) {
-      for (const task of quest.tasks) {
-        if (
-          !quest.completed?.() &&
-          !task.completed?.() &&
-          (task.ready?.() ?? true)
-        )
-          task.do();
+  runGarboFarmQuests: (quests: Quest<TestTask>[]) => {
+    for (const task of getTasks(quests)) {
+      if (!task.completed() && (task.ready?.() ?? true)) {
+        task.prepare?.();
+        task.do();
       }
     }
   },
@@ -86,7 +93,7 @@ test("an exhausted account consumes no combat preparation", () => {
 test("a sausage at zero adventures enables preparation and farming in order", () => {
   state.sausages = 1;
   run();
-  expect(state.events).toEqual(["eat", "prepare", "farm"]);
+  expect(state.events).toEqual(["1 Maximum MP", "eat", "prepare", "farm"]);
   expect(state.adventures).toBe(0);
 });
 test("a normal farm start prepares once", () => {

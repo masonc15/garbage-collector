@@ -1,3 +1,4 @@
+import { Outfit } from "grimoire-kolmafia";
 import { $location } from "libram";
 import { expect, test, vi } from "vitest";
 
@@ -9,28 +10,11 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("garbo-lib", () => ({ underwater: () => false }));
-vi.mock("grimoire-kolmafia", () => ({
-  Outfit: {
-    from: (spec?: { modifier?: string[] }) => ({
-      modifier: [...(spec?.modifier ?? [])],
-      avoid: [] as unknown[],
-      familiar: undefined as unknown,
-      equip: vi.fn(),
-      equipFirst: vi.fn(),
-      haveEquipped: () => false,
-      canEquip: () => false,
-      afterDress: vi.fn(),
-      beforeDress: vi.fn(),
-      addBonuses: vi.fn(),
-      addBonus: vi.fn(),
-      setBonus: vi.fn(),
-      setModes: vi.fn(),
-      bjornify: vi.fn(),
-      enthrone: vi.fn(),
-    }),
-  },
-}));
 vi.mock("kolmafia", () => ({
+  Familiar: class {},
+  Item: class {},
+  fileToBuffer: () => "",
+  toSlot: (name: string) => name,
   availableAmount: () => 0,
   booleanModifier: () => false,
   cliExecute: vi.fn(),
@@ -38,6 +22,10 @@ vi.mock("kolmafia", () => ({
   setLocation: vi.fn(),
 }));
 vi.mock("libram", () => ({
+  Requirement: class {},
+  booleanModifiers: [],
+  get: (key: string) => (key === "logPreferenceChangeFilter" ? "" : 0),
+  $slot: (s: TemplateStringsArray) => s[0],
   $effect: (s: TemplateStringsArray) => s[0],
   $familiar: (s: TemplateStringsArray) => s[0],
   $item: (s: TemplateStringsArray) => s[0],
@@ -101,6 +89,7 @@ vi.mock("../src/garboWanderer", () => ({
   toAdventure: (location: string) => ({ location, target: null }),
 }));
 
+import { applyDropValues } from "../src/outfit/lib";
 import { meatTargetOutfit } from "../src/outfit/target";
 
 test("FREE non-meat copy targets enable tiebreaker instead of keeping broken MP gear", () => {
@@ -108,24 +97,62 @@ test("FREE non-meat copy targets enable tiebreaker instead of keeping broken MP 
   const outfit = meatTargetOutfit($location`The Dire Warren`);
   expect(outfit.modifier).toContain("tie");
   expect(outfit.modifier).not.toContain("-tie");
-  expect(outfit.modifier).not.toContain("Cold Resistance 1 min 1 max");
+  expect(outfit.maximizeParameters().some((m) => /cold res/i.test(m))).toBe(
+    false,
+  );
 });
 
 test("meat copy targets still maximize Meat Drop with -tie", () => {
   state.targetingMeat = true;
   const outfit = meatTargetOutfit($location`The Dire Warren`);
-  expect(outfit.modifier).toContain("10 Meat Drop");
+  expect(outfit.maximizeParameters()).toContain("10 Meat Drop");
   expect(outfit.modifier).toContain("-tie");
 });
 
-test("The Icy Peak adds a minimum Cold Resistance requirement unless already specified", () => {
+test("a copy target at The Icy Peak needs one Cold Resistance", () => {
   state.targetingMeat = false;
   const outfit = meatTargetOutfit($location`The Icy Peak`);
-  expect(outfit.modifier).toContain("Cold Resistance 1 min 1 max");
+  expect(outfit.maximizeParameters()).toContain(
+    "1 Cold Resistance 1 min 1 max",
+  );
+});
 
-  const withExisting = meatTargetOutfit($location`The Icy Peak`, {
-    modifier: ["Cold Resistance 5 min"],
+test("a copy target preserves typed Cold Resistance and explicit drop weights", () => {
+  state.targetingMeat = true;
+  const outfit = meatTargetOutfit($location`The Icy Peak`, {
+    modifier: {
+      "Cold Resistance": { min: 5 },
+      "Meat Drop": 0,
+      "Item Drop": { weight: 12, max: 100 },
+    },
   });
-  expect(withExisting.modifier).toContain("Cold Resistance 5 min");
-  expect(withExisting.modifier).not.toContain("Cold Resistance 1 min 1 max");
+  expect(
+    outfit
+      .maximizeParameters()
+      .filter((m) => /cold res|meat drop|item drop/i.test(m)),
+  ).toEqual(["1 Cold Resistance 5 min", "0 Meat Drop", "12 Item Drop 100 max"]);
+});
+
+test("raw copy target requirements do not compete with default objectives", () => {
+  state.targetingMeat = true;
+  const outfit = meatTargetOutfit($location`The Icy Peak`, {
+    modifier: ["Cold Resistance 5 min", "20 Meat Drop", "100 Item Drop"],
+  });
+  expect(
+    outfit
+      .maximizeParameters()
+      .filter((m) => /cold res|meat drop|item drop/i.test(m)),
+  ).toEqual(["Cold Resistance 5 min", "20 Meat Drop", "100 Item Drop"]);
+});
+
+test("drop objectives scale with win chance and keep the item cap", () => {
+  const outfit = new Outfit();
+  applyDropValues(
+    outfit,
+    { monsters: new Map(), meatDropValue: 8, itemDropValue: 6 },
+    { winWeight: 0.5, maximumItemDrop: 150 },
+  );
+  expect(outfit.maximizeParameters()).toEqual(
+    expect.arrayContaining(["4 Meat Drop", "3 Item Drop 150 max", "-tie"]),
+  );
 });

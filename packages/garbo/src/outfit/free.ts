@@ -37,6 +37,7 @@ import {
   BonusGear,
   createOutfit,
 } from "./lib";
+import { applyIcyPeakResistance } from "./modifiers";
 import { adventureValues } from "./valuation";
 import { mimicExperienceNeeded } from "../resources/chestMimic";
 import { stillsuitBonus } from "../resources/stillsuit";
@@ -116,12 +117,7 @@ export function freeFightOutfit(
   if (options.everythingLooks) outfit.equip($item`black sunglasses`);
 
   if (underwater(location)) outfit.modifier.push("+sea");
-  if (
-    location === $location`The Icy Peak` &&
-    !outfit.modifier.some((m) => /cold res/i.test(m))
-  ) {
-    outfit.modifier.push("Cold Resistance 1 min 1 max");
-  }
+  applyIcyPeakResistance(outfit, location);
   if (
     MonodentOfTheSea.waveZone()?.id === location.id &&
     !have($effect`Fishy`)
@@ -150,11 +146,11 @@ export function freeFightOutfit(
     const familiarExpValue =
       (undelay(famExpValue.get(outfit.familiar)) ?? 0) * winWeight;
 
-    outfit.modifier.push(
-      familiarExpValue
-        ? `${familiarExpValue} Familiar Experience`
-        : "Familiar Weight",
-    );
+    if (familiarExpValue) {
+      outfit.modifierMap["Familiar Experience"] ??= familiarExpValue;
+    } else {
+      outfit.modifierMap["Familiar Weight"] ??= 1;
+    }
   }
 
   const bjornChoice = chooseBjorn(outfit.familiar, values, { outcomes });

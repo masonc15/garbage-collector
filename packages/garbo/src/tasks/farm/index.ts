@@ -3,11 +3,20 @@ import { DailyExtrasQuest } from "./dailyExtras";
 import { NonBarfTurnQuest } from "./nonBarfTurn";
 import { TurnGenQuest } from "./turnGen";
 import { WandererQuest } from "./wanderer";
-import { runGarboFarmQuests, runGarboQuests } from "../engine";
+import { Quest } from "grimoire-kolmafia";
+import { FarmingTask, runGarboFarmQuests, runGarboQuests } from "../engine";
 import { PostQuest } from "../post";
 import { PostBuffExtensionQuest } from "../buffExtension";
 import { canContinue } from "./lib";
 import { trackMarginalMpa } from "../../session";
+
+export const FarmQuests = (): Quest<FarmingTask>[] => [
+  TurnGenQuest,
+  DailyExtrasQuest,
+  WandererQuest,
+  NonBarfTurnQuest,
+  FarmTurnQuest(),
+];
 
 export function runFarm(prepare: () => void): void {
   if (!canContinue()) {
@@ -23,13 +32,6 @@ export function runFarm(prepare: () => void): void {
 
   prepare();
   trackMarginalMpa();
-  runGarboFarmQuests([
-    PostQuest(),
-    TurnGenQuest,
-    DailyExtrasQuest,
-    WandererQuest,
-    NonBarfTurnQuest,
-    FarmTurnQuest(),
-  ]);
+  runGarboFarmQuests([PostQuest(), ...FarmQuests()]);
   trackMarginalMpa();
 }

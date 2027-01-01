@@ -559,7 +559,7 @@ const DailyTasks: GarboTask[] = [
       visitUrl("place.php?whichplace=speakeasy&action=olivers_pooltable");
       speakeasyPoolTableVisited = true;
     },
-    outfit: { modifier: "Pool Skill" },
+    outfit: { modifier: { "Pool Skill": 1 } },
     spendsTurn: false,
   },
   {
@@ -859,7 +859,7 @@ const DailyTasks: GarboTask[] = [
       $items`smooth velvet pocket square, smooth velvet socks, smooth velvet hat, smooth velvet shirt, smooth velvet hanky, smooth velvet pants`.map(
         (x) => <AcquireItem>{ item: x },
       ),
-    outfit: { modifier: "disco style" },
+    outfit: { modifier: { "Disco Style": 1 } },
     spendsTurn: false,
   },
   {
@@ -887,7 +887,7 @@ const DailyTasks: GarboTask[] = [
   },
 ];
 
-export const DailyQuest: Quest<GarboTask, unknown> = {
+export const DailyQuest: Quest<GarboTask> = {
   name: "Daily",
   tasks: DailyTasks,
 };

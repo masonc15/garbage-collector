@@ -3,28 +3,18 @@ import { $location } from "libram";
 import { expect, test, vi } from "vitest";
 
 vi.mock("garbo-lib", () => ({ underwater: () => false }));
-vi.mock("grimoire-kolmafia", () => ({
-  Outfit: {
-    from: (spec?: { modifier?: string[] }) => ({
-      modifier: [...(spec?.modifier ?? [])],
-      avoid: [] as unknown[],
-      familiar: undefined as unknown,
-      equip: vi.fn(),
-      haveEquipped: () => false,
-      canEquip: () => false,
-      addBonuses: vi.fn(),
-      addBonus: vi.fn(),
-      setBonus: vi.fn(),
-      setModes: vi.fn(),
-      bjornify: vi.fn(),
-      enthrone: vi.fn(),
-    }),
-  },
-}));
 vi.mock("kolmafia", () => ({
+  Familiar: class {},
+  Item: class {},
+  fileToBuffer: () => "",
+  toSlot: (name: string) => name,
   setLocation: vi.fn(),
 }));
 vi.mock("libram", () => ({
+  Requirement: class {},
+  booleanModifiers: [],
+  get: (key: string) => (key === "logPreferenceChangeFilter" ? "" : 0),
+  $slot: (s: TemplateStringsArray) => s[0],
   $effect: (s: TemplateStringsArray) => s[0],
   $familiar: (s: TemplateStringsArray) => s[0],
   $item: (s: TemplateStringsArray) => s[0],
@@ -34,7 +24,6 @@ vi.mock("libram", () => ({
   Guzzlr: { getLocation: () => "other", turnsLeftOnQuest: () => 0 },
   MonodentOfTheSea: { waveZone: () => null },
   SourceTerminal: { have: () => false, duplicateUsesRemaining: () => 0 },
-  get: () => 0,
   have: () => false,
   undelay: (x: unknown) => (typeof x === "function" ? x() : x),
 }));
@@ -85,18 +74,34 @@ vi.mock("../src/familiar/toyCupidBowValue", () => ({
 
 import { freeFightOutfit } from "../src/outfit/free";
 
-test("freeFightOutfit requires 1 Cold Resistance for The Icy Peak unless already constrained", () => {
+test("free fights require one Cold Resistance at The Icy Peak", () => {
   const outfit = freeFightOutfit($location`The Icy Peak`);
-  expect(outfit.modifier).toContain("Cold Resistance 1 min 1 max");
+  expect(outfit.maximizeParameters()).toContain(
+    "1 Cold Resistance 1 min 1 max",
+  );
+});
 
+test("a ghost's higher typed Cold Resistance requirement stands alone", () => {
   const ghost = freeFightOutfit($location`The Icy Peak`, {
+    modifier: { "Cold Resistance": { min: 5 } },
+  });
+  expect(ghost.maximizeParameters().filter((m) => /cold res/i.test(m))).toEqual(
+    ["1 Cold Resistance 5 min"],
+  );
+});
+
+test("free fights preserve an explicit raw Cold Resistance constraint", () => {
+  const outfit = freeFightOutfit($location`The Icy Peak`, {
     modifier: ["Cold Resistance 5 min"],
   });
-  expect(ghost.modifier).toContain("Cold Resistance 5 min");
-  expect(ghost.modifier).not.toContain("Cold Resistance 1 min 1 max");
+  expect(
+    outfit.maximizeParameters().filter((m) => /cold res/i.test(m)),
+  ).toEqual(["Cold Resistance 5 min"]);
 });
 
 test("freeFightOutfit leaves Cold Resistance untouched outside The Icy Peak", () => {
   const outfit = freeFightOutfit($location`Cobb's Knob Treasury`);
-  expect(outfit.modifier).not.toContain("Cold Resistance 1 min 1 max");
+  expect(outfit.maximizeParameters().some((m) => /cold res/i.test(m))).toBe(
+    false,
+  );
 });

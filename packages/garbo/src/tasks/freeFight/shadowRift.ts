@@ -291,10 +291,7 @@ function shadowRiftTasks(): MappingTask<AdventureContext>[] {
   ];
 }
 
-export function shadowRiftQuest(): Quest<
-  MappingTask<AdventureContext>,
-  AdventureContext
-> {
+export function shadowRiftQuest(): Quest<MappingTask<AdventureContext>> {
   // Read counts after daily setup, which may have granted Shadow Affinity.
   const questBudget =
     sum(rufusPotion.value(highMeatMonsterCount()), "quantity") +

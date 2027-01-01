@@ -158,13 +158,15 @@ export function applyDropValues(
     useTiebreaker?: boolean;
   } = {},
 ): void {
-  // Libram sorts objectives, so avoid competing with explicit task weights.
+  // Libram requirements can still supply raw expressions alongside typed goals.
   if (!outfit.modifier.some((modifier) => /\bmeat drop\b/i.test(modifier))) {
-    outfit.modifier.push(`${meatDropValue * winWeight} Meat Drop`);
+    outfit.modifierMap["Meat Drop"] ??= meatDropValue * winWeight;
   }
   if (!outfit.modifier.some((modifier) => /\bitem drop\b/i.test(modifier))) {
-    const cap = maximumItemDrop === undefined ? "" : ` ${maximumItemDrop} Max`;
-    outfit.modifier.push(`${itemDropValue * winWeight} Item Drop${cap}`);
+    outfit.modifierMap["Item Drop"] ??= {
+      weight: itemDropValue * winWeight,
+      max: maximumItemDrop,
+    };
   }
   outfit.modifier.push(useTiebreaker ? "tie" : "-tie");
 }

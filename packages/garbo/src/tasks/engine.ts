@@ -3,6 +3,7 @@ import {
   ContextualEngine,
   Engine,
   EngineOptions,
+  getTasks,
   Outfit,
   Quest,
 } from "grimoire-kolmafia";
@@ -49,8 +50,8 @@ import {
 import {
   AdaptedTask,
   adaptTask,
+  FarmingTask,
   GarboTask,
-  getGarboTasks,
   MappingTask,
 } from "./task";
 export type {
@@ -409,12 +410,12 @@ class SafeGarboEngine extends SafeGarboContextEngine<AdventureContext> {
 }
 
 function runQuests<Context extends AdventureContext>(
-  quests: Quest<GarboTask<Context>, Context>[],
+  quests: Quest<GarboTask<Context>>[],
   EngineClass: new (
     tasks: GarboTask<Context>[],
   ) => BaseGarboContextEngine<Context>,
 ) {
-  const engine = new EngineClass(getGarboTasks(quests));
+  const engine = new EngineClass(getTasks(quests));
 
   try {
     engine.run();
@@ -424,25 +425,23 @@ function runQuests<Context extends AdventureContext>(
 }
 
 export function runSafeGarboQuests(
-  quests: Quest<GarboTask<AdventureContext>, AdventureContext>[],
+  quests: Quest<GarboTask<AdventureContext>>[],
 ): void {
   runQuests(quests, SafeGarboEngine);
 }
 
 export function runGarboQuests(
-  quests: Quest<GarboTask<AdventureContext>, AdventureContext>[],
+  quests: Quest<GarboTask<AdventureContext>>[],
 ): void {
   runQuests(quests, BaseGarboEngine);
 }
 
 export function runGarboFreeFightQuests(
-  quests: Quest<MappingTask<AdventureContext>, AdventureContext>[],
+  quests: Quest<MappingTask<AdventureContext>>[],
 ): void {
   runQuests(quests, FreeFightEngine);
 }
 
-export function runGarboFarmQuests(
-  quests: Quest<GarboTask<FarmingContext>, FarmingContext>[],
-): void {
+export function runGarboFarmQuests(quests: Quest<FarmingTask>[]): void {
   runQuests(quests, FarmTurnEngine);
 }

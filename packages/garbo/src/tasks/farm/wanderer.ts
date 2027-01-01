@@ -263,8 +263,8 @@ const BarfTurnTasks: FarmingTask[] = [
       freeFightOutfit(adventure, {
         modifier:
           get("ghostLocation") === $location`The Icy Peak`
-            ? ["Cold Resistance 5 min"]
-            : [],
+            ? { "Cold Resistance": { min: 5 } }
+            : undefined,
         back: have($item`protonic accelerator pack`)
           ? $item`protonic accelerator pack`
           : [],
@@ -493,7 +493,7 @@ const BarfTurnTasks: FarmingTask[] = [
         guaranteedBullseye() || !have($item`spring shoes`)
           ? []
           : $item`spring shoes`,
-      modifier: guaranteedBullseye() ? [] : "Monster Level",
+      modifier: guaranteedBullseye() ? undefined : { "Monster Level": 1 },
     }),
     {
       name: "Darts: Bullseye",
@@ -596,7 +596,7 @@ const BarfTurnTasks: FarmingTask[] = [
     outfit: () => {
       setLocation($location`The Sunken Party Yacht`);
       const spec: OutfitSpec = {
-        modifier: ["meat", "sea"],
+        modifier: [{ "Meat Drop": 1 }, "sea"],
         familiar: bestYachtzeeFamiliar(),
         avoid: $items`anemoney clip, cursed magnifying glass, Kramco Sausage-o-Matic™, cheap sunglasses, over-the-shoulder Folder Holder`,
       };
@@ -761,7 +761,7 @@ const BarfTurnTasks: FarmingTask[] = [
   },
 ];
 
-export const WandererQuest: Quest<FarmingTask, FarmingContext> = {
+export const WandererQuest: Quest<FarmingTask> = {
   name: "Wanderers",
   tasks: BarfTurnTasks,
   completed: () => !canContinue(),
